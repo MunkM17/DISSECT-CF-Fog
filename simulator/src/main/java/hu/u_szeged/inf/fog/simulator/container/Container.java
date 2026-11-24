@@ -1,43 +1,23 @@
-package hu.u_szeged.inf.fog.simulator.container;
 
-import hu.mta.sztaki.lpds.cloud.simulator.iaas.resourcemodel.MaxMinConsumer;
+package hu.u_szeged.inf.fog.simulator.container;
 
 /**
  * Represents a container in the DISSECT-CF-Fog simulator.
  *
- * A container is created from a {@link ContainerImage}. Its actual resource
- * allocation and execution will be handled separately.
+ * A container is created from a ContainerImage.
+ * Resource management and execution are handled by the container manager.
  */
-public class Container extends MaxMinConsumer {
+public class Container {
 
     /**
      * Possible lifecycle states of a container.
      */
     public enum State {
-
-        /**
-         * The container object exists but has not been started yet.
-         */
         CREATED,
-
-        /**
-         * The container image is being transferred to the host.
-         */
         PULLING,
-
-        /**
-         * The container is performing its startup processing.
-         */
         STARTING,
-
-        /**
-         * The container is running and can execute workloads.
-         */
         RUNNING,
-
-        /**
-         * The container has been terminated and cannot execute workloads.
-         */
+        STOPPED,
         DESTROYED
     }
 
@@ -46,24 +26,22 @@ public class Container extends MaxMinConsumer {
      */
     private final ContainerImage image;
 
-
     /**
-     * Resource allocation currently assigned to the container.
+     * Resource allocation assigned to the container.
      */
     private ContainerAllocation allocation = null;
+
     /**
-     * Current lifecycle state of the container.
+     * Current lifecycle state.
      */
     private State state = State.CREATED;
 
     /**
-     * Creates a new container based on the given image.
+     * Creates a new container from the given image.
      *
-     * @param image container image used by this container
+     * @param image container image
      */
     public Container(final ContainerImage image) {
-        super(0);
-
         if (image == null) {
             throw new IllegalStateException(
                     "Cannot create a container without a container image");
@@ -74,8 +52,6 @@ public class Container extends MaxMinConsumer {
 
     /**
      * Returns the container image.
-     *
-     * @return image used by the container
      */
     public ContainerImage getImage() {
         return image;
@@ -83,16 +59,13 @@ public class Container extends MaxMinConsumer {
 
     /**
      * Returns the current lifecycle state.
-     *
-     * @return current state of the container
      */
     public State getState() {
         return state;
     }
+
     /**
-     * Returns the resource allocation currently assigned to the container.
-     *
-     * @return current allocation, or null if the container has no allocation
+     * Returns the current resource allocation.
      */
     public ContainerAllocation getAllocation() {
         return allocation;
@@ -100,8 +73,6 @@ public class Container extends MaxMinConsumer {
 
     /**
      * Assigns resources to the container.
-     *
-     * @param newAllocation resource allocation to assign
      */
     void setAllocation(final ContainerAllocation newAllocation) {
         if (newAllocation == null) {
@@ -115,26 +86,17 @@ public class Container extends MaxMinConsumer {
         }
 
         allocation = newAllocation;
-
-        setPerTickProcessingPower(
-                allocation.getAllocated().getTotalProcessingPower());
     }
 
     /**
-     * Releases the resources currently assigned to the container.
+     * Releases the assigned resources.
      */
     void releaseAllocation() {
         allocation = null;
-        setPerTickProcessingPower(0);
     }
 
     /**
-     * Changes the current state of the container.
-     *
-     * This method has package visibility intentionally so lifecycle changes
-     * can later be controlled by the container management classes.
-     *
-     * @param newState new lifecycle state
+     * Changes the lifecycle state of the container.
      */
     void setState(final State newState) {
         if (newState == null) {

@@ -1,3 +1,4 @@
+
 package hu.u_szeged.inf.fog.simulator.container;
 
 import hu.mta.sztaki.lpds.cloud.simulator.iaas.VirtualMachine;
@@ -5,8 +6,8 @@ import hu.mta.sztaki.lpds.cloud.simulator.iaas.constraints.ConstantConstraints;
 import hu.mta.sztaki.lpds.cloud.simulator.iaas.constraints.ResourceConstraints;
 
 /**
- * Represents a resource allocation assigned to a container inside
- * a virtual machine.
+ * Represents the resource requirements of a container
+ * running inside a virtual machine.
  */
 public class ContainerAllocation {
 
@@ -16,18 +17,35 @@ public class ContainerAllocation {
     private final VirtualMachine host;
 
     /**
-     * Resources allocated to the container.
+     * Resources requested by the container.
      */
-    private final ResourceConstraints allocated;
+    private final ResourceConstraints requested;
 
     /**
-     * Creates a new container resource allocation.
-     *
-     * @param host virtual machine hosting the container
-     * @param resources resources assigned to the container
+     * Maximum CPU capacity in virtual CPU units.
+     */
+    private final double cpuLimit;
+
+    /**
+     * Creates an allocation using the requested CPU count
+     * as the CPU limit for backward compatibility.
      */
     ContainerAllocation(final VirtualMachine host,
                         final ResourceConstraints resources) {
+        this(host, resources,
+                resources == null ? 0 : resources.getRequiredCPUs());
+    }
+
+    /**
+     * Creates a container resource allocation.
+     *
+     * @param host hosting virtual machine
+     * @param resources requested resources
+     * @param cpuLimit maximum CPU capacity
+     */
+    ContainerAllocation(final VirtualMachine host,
+                        final ResourceConstraints resources,
+                        final double cpuLimit) {
 
         if (host == null) {
             throw new IllegalArgumentException(
@@ -39,47 +57,83 @@ public class ContainerAllocation {
                     "Container allocation requires resource constraints");
         }
 
-        if (resources.getRequiredCPUs() <= 0) {
+        if (!Double.isFinite(resources.getRequiredCPUs())
+                || resources.getRequiredCPUs() <= 0) {
             throw new IllegalArgumentException(
-                    "Container CPU allocation must be positive");
+                    "Container CPU request must be positive");
         }
 
-        if (resources.getRequiredProcessingPower() <= 0) {
+        if (!Double.isFinite(resources.getRequiredProcessingPower())
+                || resources.getRequiredProcessingPower() <= 0) {
             throw new IllegalArgumentException(
                     "Container processing power must be positive");
         }
 
         if (resources.getRequiredMemory() < 0) {
             throw new IllegalArgumentException(
-                    "Container memory allocation cannot be negative");
+                    "Container memory request cannot be negative");
+        }
+
+        if (!Double.isFinite(cpuLimit)
+                || cpuLimit < resources.getRequiredCPUs()) {
+            throw new IllegalArgumentException(
+                    "CPU limit must be at least the CPU request");
         }
 
         this.host = host;
-        this.allocated = new ConstantConstraints(resources);
+        this.requested = new ConstantConstraints(resources);
+        this.cpuLimit = cpuLimit;
     }
 
     /**
-     * Returns the virtual machine hosting this allocation.
-     *
-     * @return host virtual machine
+     * Returns the hosting virtual machine.
      */
     public VirtualMachine getHost() {
         return host;
     }
 
     /**
-     * Returns the resources assigned to the container.
-     *
-     * @return allocated resources
+     * Returns the requested resources.
+     */
+    public ResourceConstraints getRequested() {
+        return requested;
+    }
+
+    /**
+     * Returns the CPU request in virtual CPU units.
+     */
+    public double getCpuRequest() {
+        return requested.getRequiredCPUs();
+    }
+
+    /**
+     * Returns the CPU limit in virtual CPU units.
+     */
+    public double getCpuLimit() {
+        return cpuLimit;
+    }
+
+    /**
+     * Returns the requested memory in bytes.
+     */
+    public long getMemoryRequest() {
+        return requested.getRequiredMemory();
+    }
+
+    /**
+     * Retained temporarily for compatibility with older code.
      */
     public ResourceConstraints getAllocated() {
-        return allocated;
+        return requested;
     }
 
     @Override
     public String toString() {
-        return "ContainerAllocation("
-                + allocated
+        return "ContainerAllocation(requested:"
+                + requested
+                + " cpuLimit:"
+                + cpuLimit
                 + ")";
     }
+
 }

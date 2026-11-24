@@ -1,9 +1,8 @@
-package hu.u_szeged.inf.fog.simulator.test.container;
+package hu.u_szeged.inf.fog.simulator.container;
 
 import hu.mta.sztaki.lpds.cloud.simulator.iaas.VirtualMachine;
 import hu.mta.sztaki.lpds.cloud.simulator.iaas.constraints.ConstantConstraints;
 import hu.mta.sztaki.lpds.cloud.simulator.io.VirtualAppliance;
-import hu.u_szeged.inf.fog.simulator.container.ContainerAllocation;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -76,4 +75,23 @@ public class ContainerAllocationTest {
                 IllegalArgumentException.class,
                 () -> new ContainerAllocation(vm, null));
     }
+
+    @Test
+    public void allocationShouldStoreCpuRequestAndLimit() {
+        VirtualMachine vm = createVirtualMachine();
+
+        ConstantConstraints resources =
+                new ConstantConstraints(
+                        1,
+                        1000,
+                        1_000_000_000L);
+
+        ContainerAllocation allocation =
+                new ContainerAllocation(vm, resources, 2.0);
+
+        assertEquals(1.0, allocation.getCpuRequest());
+        assertEquals(2.0, allocation.getCpuLimit());
+        assertEquals(1_000_000_000L, allocation.getMemoryRequest());
+    }
+
 }

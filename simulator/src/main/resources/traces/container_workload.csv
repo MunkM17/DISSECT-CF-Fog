@@ -1,0 +1,4 @@
+arrival_time,task_id,instructions
+0,task1,10000
+5000,task2,20000
+12000,task3,5000

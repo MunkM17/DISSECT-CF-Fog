@@ -1,16 +1,17 @@
-package hu.u_szeged.inf.fog.simulator.test.container;
 
-import hu.u_szeged.inf.fog.simulator.container.Container;
-import hu.u_szeged.inf.fog.simulator.container.ContainerAllocation;
-import hu.u_szeged.inf.fog.simulator.container.ContainerImage;
+package hu.u_szeged.inf.fog.simulator.container;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 import hu.mta.sztaki.lpds.cloud.simulator.iaas.VirtualMachine;
 import hu.mta.sztaki.lpds.cloud.simulator.iaas.constraints.ConstantConstraints;
 import hu.mta.sztaki.lpds.cloud.simulator.io.VirtualAppliance;
+
 /**
  * Tests for the basic container model.
  */
@@ -25,6 +26,7 @@ public class ContainerTest {
 
         assertEquals(Container.State.CREATED, container.getState());
     }
+
     private VirtualMachine createVirtualMachine() {
         VirtualAppliance appliance =
                 new VirtualAppliance(
@@ -53,6 +55,7 @@ public class ContainerTest {
                 IllegalStateException.class,
                 () -> new Container(null));
     }
+
     @Test
     public void containerShouldAcceptAllocation() {
         ContainerImage image =
@@ -74,12 +77,8 @@ public class ContainerTest {
         container.setAllocation(allocation);
 
         assertSame(allocation, container.getAllocation());
-
-        assertEquals(
-                2000.0,
-                container.getPerTickProcessingPower(),
-                0.0001);
     }
+
     @Test
     public void containerShouldReleaseAllocation() {
         ContainerImage image =
@@ -101,11 +100,6 @@ public class ContainerTest {
         container.setAllocation(allocation);
         container.releaseAllocation();
 
-        assertEquals(null, container.getAllocation());
-
-        assertEquals(
-                0.0,
-                container.getPerTickProcessingPower(),
-                0.0001);
+        assertNull(container.getAllocation());
     }
 }
