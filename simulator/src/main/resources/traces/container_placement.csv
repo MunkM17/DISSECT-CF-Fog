@@ -1,0 +1,7 @@
+timestamp,container_id,event,cpu_request,memory_request
+0,c1,CREATE,1,536870912
+1000,c2,CREATE,1,536870912
+2000,c3,CREATE,4,536870912
+10000,c1,REMOVE,0,0
+15000,c2,REMOVE,0,0
+20000,c3,REMOVE,0,0

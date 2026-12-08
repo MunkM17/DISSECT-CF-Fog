@@ -583,4 +583,54 @@ public class ContainerManager {
                     "Container memory allocation cannot be negative");
         }
     }
+    /**
+     * Returns the available CPU capacity of the host VM.
+     */
+    public double getAvailableCpus() {
+
+        if (host.getResourceAllocation() == null) {
+            return 0;
+        }
+
+        return host.getResourceAllocation().allocated
+                .getRequiredCPUs() - usedCpus;
+    }
+    /**
+     * Returns the available memory of the host VM.
+     */
+    public long getAvailableMemory() {
+
+        if (host.getResourceAllocation() == null) {
+            return 0;
+        }
+
+        return host.getResourceAllocation().allocated
+                .getRequiredMemory() - usedMemory;
+    }
+    /**
+     * Returns the available processing capacity.
+     */
+    public double getAvailableProcessingPower() {
+
+        if (host.getResourceAllocation() == null) {
+            return 0;
+        }
+
+        return host.getResourceAllocation().allocated
+                .getTotalProcessingPower() - usedProcessingPower;
+    }
+    /**
+     * Checks whether a new container can be placed on this VM.
+     */
+    public boolean canPlace(final ResourceConstraints resources) {
+
+        validateResources(resources);
+
+        if (host.getState() != VirtualMachine.State.RUNNING
+                || host.getResourceAllocation() == null) {
+            return false;
+        }
+
+        return canAllocate(resources);
+    }
 }
